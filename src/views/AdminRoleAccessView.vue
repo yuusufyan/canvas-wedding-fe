@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   getRoleMenus,
@@ -70,7 +70,8 @@ const selectedMenus = ref<Set<string>>(new Set())
 const saving = ref(false)
 const saveError = ref('')
 
-onMounted(async () => {
+async function loadAccess(): Promise<void> {
+  saveError.value = ''
   await state.load()
   const data = state.data.value
   if (data) {
@@ -78,6 +79,16 @@ onMounted(async () => {
     baseMenus.value = new Set(data.grantedMenus)
     selectedPermissions.value = new Set(data.grantedPermissions)
     selectedMenus.value = new Set(data.grantedMenus)
+  }
+}
+
+onMounted(() => {
+  void loadAccess()
+})
+
+watch(roleId, (next, prev) => {
+  if (next && next !== prev) {
+    void loadAccess()
   }
 })
 
@@ -199,7 +210,7 @@ async function save(): Promise<void> {
       <ErrorState
         v-else-if="state.status.value === 'error' || !role"
         title="Izin dan menu belum bisa dimuat"
-        @retry="state.load"
+        @retry="loadAccess"
       />
 
       <template v-else>

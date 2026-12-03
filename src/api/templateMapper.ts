@@ -31,12 +31,12 @@ export function toApiStatus(
   return status ? STATUS_TO_API[status] : undefined
 }
 
-export function fromApiAccess(access: string): TemplateAccess {
-  return access.toLowerCase() === 'premium' ? 'Premium' : 'Gratis'
+export function fromApiAccess(access?: string): TemplateAccess {
+  return access?.toLowerCase() === 'premium' ? 'Premium' : 'Gratis'
 }
 
-export function fromApiStatus(status: string): TemplateStatus {
-  const normalized = status.toLowerCase()
+export function fromApiStatus(status?: string): TemplateStatus {
+  const normalized = status?.toLowerCase()
   if (normalized === 'published' || normalized === 'terbit') return 'Terbit'
   if (normalized === 'archived' || normalized === 'arsip') return 'Arsip'
   return 'Draft'
@@ -56,7 +56,10 @@ function mapElement(raw: RawElement): InvitationElement {
   }
 }
 
-export function mapPage(raw: InvitationPage): InvitationPage {
+export function mapPage(raw?: InvitationPage): InvitationPage {
+  if (!raw) {
+    return { id: '', title: '', background: '#ffffff', elements: [] }
+  }
   return {
     ...raw,
     elements: (raw.elements ?? []).map((el) => mapElement(el as RawElement)),

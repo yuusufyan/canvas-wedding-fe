@@ -21,7 +21,12 @@ app.use(router)
 
 // The only place that connects the auth/http module (which never imports a
 // store) to the session store's notice flag — see change-plan "wiring sesi awal".
-setSessionExpiredCallback(() => useAuthStore().notifySessionExpired())
+setSessionExpiredCallback(() => {
+  useAuthStore().notifySessionExpired()
+  if (!router.currentRoute.value.meta.public && router.currentRoute.value.name !== 'login') {
+    void router.replace({ name: 'login' })
+  }
+})
 
 // Delay mounting until the first navigation (including authGuard's
 // bootstrap()) resolves, so the static "Memuat sesi…" screen in index.html

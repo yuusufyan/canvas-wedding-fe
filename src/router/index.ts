@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { appBaseUrl } from '@/config'
 import { PERMISSIONS } from '@/constants/roles'
 import { authGuard } from './guard'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(appBaseUrl),
   scrollBehavior(to, from, savedPosition) {
     // Hanya landing yang punya anchor; hash lain (mis. token aktivasi) tidak boleh dijadikan selector.
     if (to.hash && to.name === 'landing') {

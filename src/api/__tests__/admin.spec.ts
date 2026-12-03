@@ -62,20 +62,31 @@ describe('API admin template dan membership', () => {
 
     const [url, init] = lastCall()
     expect(url).toBe(
-      `${API_BASE_URL}/templates?page=2&limit=12&status=Draft&access=Premium&q=rustic`,
+      `${API_BASE_URL}/templates?page=2&limit=12&status=draft&access=premium&q=rustic`,
     )
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok')
   })
 
   it('TC-UI-F3-09: aksi template memakai method dan path yang benar', async () => {
-    fetchMock.mockImplementation(async () => envelope({ id: 'a/b' }))
+    fetchMock.mockImplementation(async () =>
+      envelope({
+        id: 'a/b',
+        slug: 'baru',
+        name: 'Baru',
+        access: 'gratis',
+        status: 'draft',
+        pageCount: 1,
+        updatedAt: '2026-11-20T00:00:00.000Z',
+        cover: { id: 'p1', title: 'Sampul', background: '#ffffff', elements: [] },
+      }),
+    )
 
     await getTemplateCounts()
     expect(lastCall()[0]).toBe(`${API_BASE_URL}/templates/counts`)
 
     await createTemplate({ name: 'Baru', access: 'Gratis' })
     expect(lastCall()[1].method).toBe('POST')
-    expect(JSON.parse(String(lastCall()[1].body))).toEqual({ name: 'Baru', access: 'Gratis' })
+    expect(JSON.parse(String(lastCall()[1].body))).toEqual({ name: 'Baru', access: 'gratis' })
 
     await updateTemplate('a/b', { access: 'Premium' })
     expect(lastCall()[0]).toBe(`${API_BASE_URL}/templates/a%2Fb`)
