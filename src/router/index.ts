@@ -44,7 +44,7 @@ const router = createRouter({
     {
       path: '/admin/template/:id/editor',
       name: 'admin-template-editor',
-      component: () => import('../views/ComingSoonView.vue'),
+      component: () => import('../views/editor/CanvasEditorView.vue'),
       meta: { requireSuperAdmin: true },
     },
     {

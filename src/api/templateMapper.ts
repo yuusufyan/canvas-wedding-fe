@@ -1,4 +1,4 @@
-import type { AdminTemplate, TemplateStatus } from '@/types/admin'
+import type { AdminTemplate, AdminTemplateDetail, TemplateStatus } from '@/types/admin'
 import type {
   InvitationDocument,
   InvitationElement,
@@ -79,6 +79,27 @@ export function mapDocument(raw: RawDocument): InvitationDocument {
   }
 }
 
+export function toApiDocument(doc: InvitationDocument): {
+  schemaVersion: 1
+  pages: InvitationPage[]
+} {
+  return {
+    schemaVersion: 1,
+    pages: doc.pages.map((page) => ({
+      ...page,
+      elements: page.elements.map((el) => {
+        if (el.type !== 'text') return el
+        const { line_height, letter_spacing, ...rest } = el
+        return {
+          ...rest,
+          ...(line_height !== undefined ? { lineHeight: line_height } : {}),
+          ...(letter_spacing !== undefined ? { letterSpacing: letter_spacing } : {}),
+        }
+      }),
+    })),
+  }
+}
+
 export interface RawPublicTemplateSummary {
   slug: string
   name: string
@@ -154,5 +175,16 @@ export function mapAdminTemplate(raw: RawAdminTemplate): AdminTemplate {
     in_use_count: raw.in_use_count ?? raw.inUseCount ?? 0,
     updated_at: raw.updated_at ?? raw.updatedAt ?? '',
     cover: mapPage(raw.cover),
+  }
+}
+
+export interface RawAdminTemplateDetail extends RawAdminTemplate {
+  document: RawDocument
+}
+
+export function mapAdminTemplateDetail(raw: RawAdminTemplateDetail): AdminTemplateDetail {
+  return {
+    ...mapAdminTemplate(raw),
+    document: mapDocument(raw.document),
   }
 }

@@ -1,4 +1,4 @@
-import type { InvitationPage, TemplateAccess } from './invitation-document'
+import type { InvitationDocument, InvitationPage, TemplateAccess } from './invitation-document'
 
 // Draf kontrak admin template dan membership (TODO(BE): endpoint belum ada; bentuk akan
 // disamakan dengan Swagger backend).
@@ -15,6 +15,10 @@ export interface AdminTemplate {
   in_use_count: number
   updated_at: string
   cover: InvitationPage
+}
+
+export interface AdminTemplateDetail extends AdminTemplate {
+  document: InvitationDocument
 }
 
 export interface TemplateCounts {
@@ -43,6 +47,7 @@ export interface CreateTemplateRequest {
 export interface UpdateTemplateRequest {
   name?: string
   access?: TemplateAccess
+  document?: InvitationDocument
 }
 
 export type MembershipPlan = 'Premium' | 'Gratis'

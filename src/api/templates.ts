@@ -1,6 +1,7 @@
 import type { PaginatedResult } from '@/types/api'
 import type {
   AdminTemplate,
+  AdminTemplateDetail,
   CreateTemplateRequest,
   TemplateCounts,
   TemplateListParams,
@@ -8,7 +9,15 @@ import type {
 } from '@/types/admin'
 import { apiRequest, apiRequestPaginated } from './http'
 import { buildQuery } from './query'
-import { mapAdminTemplate, toApiAccess, toApiStatus, type RawAdminTemplate } from './templateMapper'
+import {
+  mapAdminTemplate,
+  mapAdminTemplateDetail,
+  toApiAccess,
+  toApiDocument,
+  toApiStatus,
+  type RawAdminTemplate,
+  type RawAdminTemplateDetail,
+} from './templateMapper'
 
 export async function listTemplates(
   params: TemplateListParams,
@@ -34,6 +43,13 @@ export function getTemplateCounts(): Promise<TemplateCounts> {
   return apiRequest<TemplateCounts>('/templates/counts', { method: 'GET' })
 }
 
+export async function getTemplate(id: string): Promise<AdminTemplateDetail> {
+  const raw = await apiRequest<RawAdminTemplateDetail>(`/templates/${encodeURIComponent(id)}`, {
+    method: 'GET',
+  })
+  return mapAdminTemplateDetail(raw)
+}
+
 export async function createTemplate(body: CreateTemplateRequest): Promise<AdminTemplate> {
   const raw = await apiRequest<RawAdminTemplate>('/templates', {
     method: 'POST',
@@ -51,6 +67,7 @@ export async function updateTemplate(
     body: {
       ...(body.name !== undefined ? { name: body.name } : {}),
       ...(body.access !== undefined ? { access: toApiAccess(body.access) } : {}),
+      ...(body.document !== undefined ? { document: toApiDocument(body.document) } : {}),
     },
   })
   return mapAdminTemplate(raw)
