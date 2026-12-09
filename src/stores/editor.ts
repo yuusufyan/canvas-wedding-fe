@@ -10,6 +10,7 @@ import {
 } from '@/types/invitation-document'
 
 const MAX_HISTORY = 50
+const DEFAULT_PAGE_BACKGROUND = '#faf6f0'
 
 function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
@@ -78,7 +79,8 @@ export const useEditorStore = defineStore('editor', () => {
     const page: InvitationPage = {
       id: makeId('page'),
       title: `Halaman ${nextNumber}`,
-      background: '#faf6f0',
+      // Warna dasar mengikuti halaman pertama agar halaman baru senada dengan template.
+      background: document.value.pages[0]?.background ?? DEFAULT_PAGE_BACKGROUND,
       elements: [],
     }
     document.value.pages.push(page)

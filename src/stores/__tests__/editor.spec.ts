@@ -82,4 +82,14 @@ describe('useEditorStore', () => {
     store.removePage('p1')
     expect(store.document.pages).toHaveLength(1)
   })
+
+  it('halaman baru memakai warna latar halaman pertama', () => {
+    const store = useEditorStore()
+    const doc = sampleDoc()
+    doc.pages[0]!.background = '#08111E'
+    store.loadDocument(doc)
+
+    store.addPage()
+    expect(store.activePage?.background).toBe('#08111E')
+  })
 })
