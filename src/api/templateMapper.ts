@@ -1,4 +1,4 @@
-import type { AdminTemplate, TemplateStatus } from '@/types/admin'
+import type { AdminTemplate, AdminTemplateDetail, TemplateStatus } from '@/types/admin'
 import type {
   InvitationDocument,
   InvitationElement,
@@ -31,12 +31,12 @@ export function toApiStatus(
   return status ? STATUS_TO_API[status] : undefined
 }
 
-export function fromApiAccess(access: string): TemplateAccess {
-  return access.toLowerCase() === 'premium' ? 'Premium' : 'Gratis'
+export function fromApiAccess(access?: string): TemplateAccess {
+  return access?.toLowerCase() === 'premium' ? 'Premium' : 'Gratis'
 }
 
-export function fromApiStatus(status: string): TemplateStatus {
-  const normalized = status.toLowerCase()
+export function fromApiStatus(status?: string): TemplateStatus {
+  const normalized = status?.toLowerCase()
   if (normalized === 'published' || normalized === 'terbit') return 'Terbit'
   if (normalized === 'archived' || normalized === 'arsip') return 'Arsip'
   return 'Draft'
@@ -56,7 +56,10 @@ function mapElement(raw: RawElement): InvitationElement {
   }
 }
 
-export function mapPage(raw: InvitationPage): InvitationPage {
+export function mapPage(raw?: InvitationPage): InvitationPage {
+  if (!raw) {
+    return { id: '', title: '', background: '#ffffff', elements: [] }
+  }
   return {
     ...raw,
     elements: (raw.elements ?? []).map((el) => mapElement(el as RawElement)),
@@ -73,6 +76,27 @@ export function mapDocument(raw: RawDocument): InvitationDocument {
   return {
     schema_version: raw.schema_version ?? raw.schemaVersion ?? 1,
     pages: (raw.pages ?? []).map(mapPage),
+  }
+}
+
+export function toApiDocument(doc: InvitationDocument): {
+  schemaVersion: 1
+  pages: InvitationPage[]
+} {
+  return {
+    schemaVersion: 1,
+    pages: doc.pages.map((page) => ({
+      ...page,
+      elements: page.elements.map((el) => {
+        if (el.type !== 'text') return el
+        const { line_height, letter_spacing, ...rest } = el
+        return {
+          ...rest,
+          ...(line_height !== undefined ? { lineHeight: line_height } : {}),
+          ...(letter_spacing !== undefined ? { letterSpacing: letter_spacing } : {}),
+        }
+      }),
+    })),
   }
 }
 
@@ -151,5 +175,16 @@ export function mapAdminTemplate(raw: RawAdminTemplate): AdminTemplate {
     in_use_count: raw.in_use_count ?? raw.inUseCount ?? 0,
     updated_at: raw.updated_at ?? raw.updatedAt ?? '',
     cover: mapPage(raw.cover),
+  }
+}
+
+export interface RawAdminTemplateDetail extends RawAdminTemplate {
+  document: RawDocument
+}
+
+export function mapAdminTemplateDetail(raw: RawAdminTemplateDetail): AdminTemplateDetail {
+  return {
+    ...mapAdminTemplate(raw),
+    document: mapDocument(raw.document),
   }
 }

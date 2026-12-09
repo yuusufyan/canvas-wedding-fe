@@ -34,7 +34,19 @@ describe('publicTemplates API', () => {
   })
 
   it('TC-UI-F2-39: daftar template publik dipanggil tanpa header Authorization', async () => {
-    fetchMock.mockResolvedValue(envelope([{ slug: 'rustic-hijau' }], true))
+    fetchMock.mockResolvedValue(
+      envelope(
+        [
+          {
+            slug: 'rustic-hijau',
+            name: 'Rustic Hijau',
+            access: 'gratis',
+            cover: { id: 'p1', title: 'Sampul', background: '#ffffff', elements: [] },
+          },
+        ],
+        true,
+      ),
+    )
 
     const result = await listPublicTemplates(4)
 

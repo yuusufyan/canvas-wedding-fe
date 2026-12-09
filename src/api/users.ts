@@ -1,15 +1,11 @@
 import type { PaginatedResult, PaginationParams } from '@/types/api'
 import type { CreateUserRequest, UpdateUserRequest, User } from '@/types/user'
 import { apiRequest, apiRequestPaginated } from './http'
-
-function buildQuery(params?: PaginationParams): string {
-  const page = Math.max(1, params?.page ?? 1)
-  const limit = Math.min(100, Math.max(1, params?.limit ?? 10))
-  return `?page=${page}&limit=${limit}`
-}
+import { buildQuery } from './query'
 
 export function listUsers(params?: PaginationParams): Promise<PaginatedResult<User>> {
-  return apiRequestPaginated<User>(`/users${buildQuery(params)}`, {
+  const query = buildQuery({ page: params?.page ?? 1, limit: params?.limit ?? 10 })
+  return apiRequestPaginated<User>(`/users${query}`, {
     method: 'GET',
   })
 }

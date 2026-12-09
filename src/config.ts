@@ -9,6 +9,8 @@ export const apiBaseUrl: string = (
   import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? DEFAULT_DEV_API_BASE_URL : '')
 ).replace(/\/+$/, '')
 
+export const appBaseUrl: string = import.meta.env.BASE_URL
+
 export const loadMockApi: (() => Promise<typeof import('./api/mock')>) | null =
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true'
     ? () => import('./api/mock')

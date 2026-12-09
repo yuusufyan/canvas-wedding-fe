@@ -21,8 +21,10 @@
   },
   "dependencies": {
     "feather-icons": "^4.29.2",
+    "konva": "^10.12.0",
     "pinia": "^4.0.3",
     "vue": "^3.5.42",
+    "vue-konva": "^4.0.1",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
